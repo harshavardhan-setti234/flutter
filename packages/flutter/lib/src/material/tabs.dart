@@ -119,15 +119,21 @@ class Tab extends StatelessWidget implements PreferredSizeWidget {
   /// and [child] arguments must not be used at the same time. The
   /// [iconMargin] is only useful when [icon] and either one of [text] or
   /// [child] is non-null.
-  const Tab({super.key, this.text, this.icon, this.iconMargin, this.height, this.child})
-    : assert(
-        text != null || child != null || icon != null,
-        'Tab requires at least one of text, child, or icon to be non-null.',
-      ),
-      assert(
-        text == null || child == null,
-        'Provide either text or child, not both, when creating a Tab.',
-      );
+  const Tab({
+    super.key,
+    this.text,
+    this.icon,
+    this.iconMargin,
+    this.height,
+    this.child,
+  }) : assert(
+         text != null || child != null || icon != null,
+         'Tab requires at least one of text, child, or icon to be non-null.',
+       ),
+       assert(
+         text == null || child == null,
+         'Provide either text or child, not both, when creating a Tab.',
+       );
 
   /// The text to display as the tab's label.
   ///
@@ -263,7 +269,10 @@ class _TabStyle extends AnimatedWidget {
   final TabBarThemeData defaults;
   final Widget child;
 
-  WidgetStateColor _resolveWithLabelColor(BuildContext context, {IconThemeData? iconTheme}) {
+  WidgetStateColor _resolveWithLabelColor(
+    BuildContext context, {
+    IconThemeData? iconTheme,
+  }) {
     final ThemeData themeData = Theme.of(context);
     final TabBarThemeData tabBarTheme = TabBarTheme.of(context);
     final animation = listenable as Animation<double>;
@@ -282,7 +291,9 @@ class _TabStyle extends AnimatedWidget {
 
     if (selectedColor is WidgetStateColor) {
       unselectedColor = selectedColor.resolve(const <WidgetState>{});
-      selectedColor = selectedColor.resolve(const <WidgetState>{WidgetState.selected});
+      selectedColor = selectedColor.resolve(const <WidgetState>{
+        WidgetState.selected,
+      });
     } else {
       // unselectedLabelColor and tabBarTheme.unselectedLabelColor are ignored
       // when labelColor is a WidgetStateColor.
@@ -311,7 +322,9 @@ class _TabStyle extends AnimatedWidget {
     final TabBarThemeData tabBarTheme = TabBarTheme.of(context);
     final animation = listenable as Animation<double>;
 
-    final states = isSelected ? const <WidgetState>{WidgetState.selected} : const <WidgetState>{};
+    final states = isSelected
+        ? const <WidgetState>{WidgetState.selected}
+        : const <WidgetState>{};
 
     // To enable TextStyle.lerp(style1, style2, value), both styles must have
     // the same value of inherit. Force that to be inherit=true here.
@@ -319,7 +332,11 @@ class _TabStyle extends AnimatedWidget {
         .merge(labelStyle ?? tabBarTheme.labelStyle)
         .copyWith(inherit: true);
     final TextStyle unselectedStyle = defaults.unselectedLabelStyle!
-        .merge(unselectedLabelStyle ?? tabBarTheme.unselectedLabelStyle ?? labelStyle)
+        .merge(
+          unselectedLabelStyle ??
+              tabBarTheme.unselectedLabelStyle ??
+              labelStyle,
+        )
         .copyWith(inherit: true);
     final TextStyle textStyle = isSelected
         ? TextStyle.lerp(selectedStyle, unselectedStyle, animation.value)!
@@ -329,7 +346,8 @@ class _TabStyle extends AnimatedWidget {
       Brightness.dark => kDefaultIconLightColor,
     };
     final IconThemeData? customIconTheme = switch (IconTheme.of(context)) {
-      final IconThemeData iconTheme when iconTheme.color != defaultIconColor => iconTheme,
+      final IconThemeData iconTheme when iconTheme.color != defaultIconColor =>
+        iconTheme,
       _ => null,
     };
     final Color iconColor = _resolveWithLabelColor(
@@ -341,7 +359,10 @@ class _TabStyle extends AnimatedWidget {
     return DefaultTextStyle(
       style: textStyle.copyWith(color: labelColor),
       child: IconTheme.merge(
-        data: IconThemeData(size: customIconTheme?.size ?? 24.0, color: iconColor),
+        data: IconThemeData(
+          size: customIconTheme?.size ?? 24.0,
+          color: iconColor,
+        ),
         child: child,
       ),
     );
@@ -349,7 +370,11 @@ class _TabStyle extends AnimatedWidget {
 }
 
 typedef _LayoutCallback =
-    void Function(List<double> xOffsets, TextDirection textDirection, double width);
+    void Function(
+      List<double> xOffsets,
+      TextDirection textDirection,
+      double width,
+    );
 
 class _TabLabelBarRenderer extends RenderFlex {
   _TabLabelBarRenderer({
@@ -394,13 +419,16 @@ class _TabLabelBarRenderer extends RenderFlex {
 // upon layout. The tab widths are only used at paint time (see _IndicatorPainter)
 // or in response to input.
 class _TabLabelBar extends Flex {
-  const _TabLabelBar({super.children, required this.onPerformLayout, required super.mainAxisSize})
-    : super(
-        direction: Axis.horizontal,
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        verticalDirection: VerticalDirection.down,
-      );
+  const _TabLabelBar({
+    super.children,
+    required this.onPerformLayout,
+    required super.mainAxisSize,
+  }) : super(
+         direction: Axis.horizontal,
+         mainAxisAlignment: MainAxisAlignment.start,
+         crossAxisAlignment: CrossAxisAlignment.center,
+         verticalDirection: VerticalDirection.down,
+       );
 
   final _LayoutCallback onPerformLayout;
 
@@ -418,7 +446,10 @@ class _TabLabelBar extends Flex {
   }
 
   @override
-  void updateRenderObject(BuildContext context, _TabLabelBarRenderer renderObject) {
+  void updateRenderObject(
+    BuildContext context,
+    _TabLabelBarRenderer renderObject,
+  ) {
     super.updateRenderObject(context, renderObject);
     renderObject.onPerformLayout = onPerformLayout;
   }
@@ -436,7 +467,8 @@ double _indexChangeProgress(TabController controller) {
   }
 
   // The TabController animation's value is changing from previousIndex to currentIndex.
-  return (controllerValue - currentIndex).abs() / (currentIndex - previousIndex).abs();
+  return (controllerValue - currentIndex).abs() /
+      (currentIndex - previousIndex).abs();
 }
 
 class _DividerPainter extends CustomPainter {
@@ -464,7 +496,8 @@ class _DividerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DividerPainter oldDelegate) {
-    return oldDelegate.dividerColor != dividerColor || oldDelegate.dividerHeight != dividerHeight;
+    return oldDelegate.dividerColor != dividerColor ||
+        oldDelegate.dividerHeight != dividerHeight;
   }
 }
 
@@ -534,7 +567,12 @@ class _IndicatorPainter extends CustomPainter {
     required this.textDirection,
     required _IndicatorPainterNotifier repaint,
   }) : _repaint = repaint,
-       super(repaint: Listenable.merge(<Listenable?>[controller.animation, repaint])) {
+       super(
+         repaint: Listenable.merge(<Listenable?>[
+           controller.animation,
+           repaint,
+         ]),
+       ) {
     assert(debugMaybeDispatchCreated('material', '_IndicatorPainter', this));
     if (old != null) {
       saveTabOffsets(old._currentTabOffsets, old._currentTextDirection);
@@ -589,7 +627,8 @@ class _IndicatorPainter extends CustomPainter {
     assert(_currentTabOffsets!.isNotEmpty);
     assert(tabIndex >= 0);
     assert(tabIndex <= maxTabIndex);
-    return (_currentTabOffsets![tabIndex] + _currentTabOffsets![tabIndex + 1]) / 2.0;
+    return (_currentTabOffsets![tabIndex] + _currentTabOffsets![tabIndex + 1]) /
+        2.0;
   }
 
   Rect indicatorRect(Size tabBarSize, int tabIndex) {
@@ -600,21 +639,33 @@ class _IndicatorPainter extends CustomPainter {
     assert(tabIndex <= maxTabIndex);
     double tabLeft, tabRight;
     (tabLeft, tabRight) = switch (_currentTextDirection!) {
-      TextDirection.rtl => (_currentTabOffsets![tabIndex + 1], _currentTabOffsets![tabIndex]),
-      TextDirection.ltr => (_currentTabOffsets![tabIndex], _currentTabOffsets![tabIndex + 1]),
+      TextDirection.rtl => (
+        _currentTabOffsets![tabIndex + 1],
+        _currentTabOffsets![tabIndex],
+      ),
+      TextDirection.ltr => (
+        _currentTabOffsets![tabIndex],
+        _currentTabOffsets![tabIndex + 1],
+      ),
     };
 
     if (indicatorSize == TabBarIndicatorSize.label) {
       final double tabWidth = tabKeys[tabIndex].currentContext!.size!.width;
       final EdgeInsetsGeometry labelPadding = labelPaddings[tabIndex];
       final EdgeInsets insets = labelPadding.resolve(_currentTextDirection);
-      final double delta = ((tabRight - tabLeft) - (tabWidth + insets.horizontal)) / 2.0;
+      final double delta =
+          ((tabRight - tabLeft) - (tabWidth + insets.horizontal)) / 2.0;
       tabLeft += delta + insets.left;
       tabRight = tabLeft + tabWidth;
     }
 
     final EdgeInsets insets = indicatorPadding.resolve(_currentTextDirection);
-    final rect = Rect.fromLTWH(tabLeft, 0.0, tabRight - tabLeft, tabBarSize.height);
+    final rect = Rect.fromLTWH(
+      tabLeft,
+      0.0,
+      tabRight - tabLeft,
+      tabBarSize.height,
+    );
 
     if (!(rect.size >= insets.collapsedSize)) {
       throw FlutterError(
@@ -633,8 +684,14 @@ class _IndicatorPainter extends CustomPainter {
     final double value = controller.animation!.value;
 
     _currentRect = switch (indicatorAnimation) {
-      TabIndicatorAnimation.linear => _applyLinearEffect(size: size, value: value),
-      TabIndicatorAnimation.elastic => _applyElasticEffect(size: size, value: value),
+      TabIndicatorAnimation.linear => _applyLinearEffect(
+        size: size,
+        value: value,
+      ),
+      TabIndicatorAnimation.elastic => _applyElasticEffect(
+        size: size,
+        value: value,
+      ),
     };
 
     assert(_currentRect != null);
@@ -649,7 +706,10 @@ class _IndicatorPainter extends CustomPainter {
         ..color = dividerColor!
         ..strokeWidth = dividerHeight!;
       final dividerP1 = Offset(0, size.height - (dividerPaint.strokeWidth / 2));
-      final dividerP2 = Offset(size.width, size.height - (dividerPaint.strokeWidth / 2));
+      final dividerP2 = Offset(
+        size.width,
+        size.height - (dividerPaint.strokeWidth / 2),
+      );
       canvas.drawLine(dividerP1, dividerP2, dividerPaint);
     }
     _painter!.paint(canvas, _currentRect!.topLeft, configuration);
@@ -724,8 +784,10 @@ class _IndicatorPainter extends CustomPainter {
     final double leftFraction;
     final double rightFraction;
     final bool isMovingRight = switch (textDirection) {
-      TextDirection.ltr => controller.indexIsChanging ? index > value : value > index,
-      TextDirection.rtl => controller.indexIsChanging ? value > index : index > value,
+      TextDirection.ltr =>
+        controller.indexIsChanging ? index > value : value > index,
+      TextDirection.rtl =>
+        controller.indexIsChanging ? value > index : index > value,
     };
     if (isMovingRight) {
       leftFraction = accelerateInterpolation(tabChangeProgress);
@@ -769,7 +831,8 @@ class _IndicatorPainter extends CustomPainter {
   }
 }
 
-class _ChangeAnimation extends Animation<double> with AnimationWithParentMixin<double> {
+class _ChangeAnimation extends Animation<double>
+    with AnimationWithParentMixin<double> {
   _ChangeAnimation(this.controller);
 
   final TabController controller;
@@ -795,7 +858,8 @@ class _ChangeAnimation extends Animation<double> with AnimationWithParentMixin<d
   double get value => _indexChangeProgress(controller);
 }
 
-class _DragAnimation extends Animation<double> with AnimationWithParentMixin<double> {
+class _DragAnimation extends Animation<double>
+    with AnimationWithParentMixin<double> {
   _DragAnimation(this.controller, this.index);
 
   final TabController controller;
@@ -865,11 +929,16 @@ class _TabBarScrollPosition extends ScrollPositionWithSingleContext {
     if (!_viewportDimensionWasNonZero || _needsPixelsCorrection) {
       _needsPixelsCorrection = false;
       correctPixels(
-        tabBar._initialScrollOffset(viewportDimension, minScrollExtent, maxScrollExtent),
+        tabBar._initialScrollOffset(
+          viewportDimension,
+          minScrollExtent,
+          maxScrollExtent,
+        ),
       );
       result = false;
     }
-    return super.applyContentDimensions(minScrollExtent, maxScrollExtent) && result;
+    return super.applyContentDimensions(minScrollExtent, maxScrollExtent) &&
+        result;
   }
 
   void markNeedsPixelsCorrection() {
@@ -890,7 +959,10 @@ final class TabBarScrollController extends ScrollController {
   ///
   /// Does nothing if asserts are disabled. Always returns true.
   bool debugCheckHasTabBarState() {
-    assert(_tabBarState != null, 'This TabBarScrollController is not attached to any TabBar.');
+    assert(
+      _tabBarState != null,
+      'This TabBarScrollController is not attached to any TabBar.',
+    );
 
     return true;
   }
@@ -1593,7 +1665,10 @@ class _TabBarState extends State<TabBar> {
       return tabBarTheme.indicator!;
     }
 
-    Color color = widget.indicatorColor ?? tabBarTheme.indicatorColor ?? _defaults.indicatorColor!;
+    Color color =
+        widget.indicatorColor ??
+        tabBarTheme.indicatorColor ??
+        _defaults.indicatorColor!;
     // ThemeData tries to avoid this by having indicatorColor avoid being the
     // primaryColor. However, it's possible that the tab bar is on a
     // Material that isn't the primaryColor. In that case, if the indicator
@@ -1624,7 +1699,8 @@ class _TabBarState extends State<TabBar> {
       TabBarIndicatorSize.label => widget._isPrimary,
       TabBarIndicatorSize.tab => false,
     };
-    final BorderRadius? effectiveBorderRadius = theme.useMaterial3 && primaryWithLabelIndicator
+    final BorderRadius? effectiveBorderRadius =
+        theme.useMaterial3 && primaryWithLabelIndicator
         ? BorderRadius.only(
             topLeft: Radius.circular(effectiveIndicatorWeight),
             topRight: Radius.circular(effectiveIndicatorWeight),
@@ -1649,7 +1725,8 @@ class _TabBarState extends State<TabBar> {
   bool get _controllerIsValid => _controller?.animation != null;
 
   void _updateTabController() {
-    final TabController? newController = widget.controller ?? DefaultTabController.maybeOf(context);
+    final TabController? newController =
+        widget.controller ?? DefaultTabController.maybeOf(context);
     assert(() {
       if (newController == null) {
         throw FlutterError(
@@ -1696,14 +1773,17 @@ class _TabBarState extends State<TabBar> {
     final ThemeData theme = Theme.of(context);
     final TabBarThemeData tabBarTheme = TabBarTheme.of(context);
     final TabBarIndicatorSize indicatorSize =
-        widget.indicatorSize ?? tabBarTheme.indicatorSize ?? _defaults.indicatorSize!;
+        widget.indicatorSize ??
+        tabBarTheme.indicatorSize ??
+        _defaults.indicatorSize!;
 
     final _IndicatorPainter? oldPainter = _indicatorPainter;
 
-    final TabIndicatorAnimation defaultTabIndicatorAnimation = switch (indicatorSize) {
-      TabBarIndicatorSize.label => TabIndicatorAnimation.elastic,
-      TabBarIndicatorSize.tab => TabIndicatorAnimation.linear,
-    };
+    final TabIndicatorAnimation defaultTabIndicatorAnimation =
+        switch (indicatorSize) {
+          TabBarIndicatorSize.label => TabIndicatorAnimation.elastic,
+          TabBarIndicatorSize.tab => TabIndicatorAnimation.linear,
+        };
 
     _indicatorPainter = !_controllerIsValid
         ? null
@@ -1716,9 +1796,14 @@ class _TabBarState extends State<TabBar> {
             // Passing old painter so that the constructor can copy some values from it.
             old: oldPainter,
             labelPaddings: _labelPaddings,
-            dividerColor: widget.dividerColor ?? tabBarTheme.dividerColor ?? _defaults.dividerColor,
+            dividerColor:
+                widget.dividerColor ??
+                tabBarTheme.dividerColor ??
+                _defaults.dividerColor,
             dividerHeight:
-                widget.dividerHeight ?? tabBarTheme.dividerHeight ?? _defaults.dividerHeight,
+                widget.dividerHeight ??
+                tabBarTheme.dividerHeight ??
+                _defaults.dividerHeight,
             showDivider: theme.useMaterial3 && !widget.isScrollable,
             devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
             indicatorAnimation:
@@ -1769,7 +1854,9 @@ class _TabBarState extends State<TabBar> {
     if (widget.tabs.length > _tabKeys.length) {
       final int delta = widget.tabs.length - _tabKeys.length;
       _tabKeys.addAll(List<GlobalKey>.generate(delta, (int n) => GlobalKey()));
-      _labelPaddings.addAll(List<EdgeInsetsGeometry>.filled(delta, EdgeInsets.zero));
+      _labelPaddings.addAll(
+        List<EdgeInsetsGeometry>.filled(delta, EdgeInsets.zero),
+      );
     } else if (widget.tabs.length < _tabKeys.length) {
       _tabKeys.removeRange(widget.tabs.length, _tabKeys.length);
       _labelPaddings.removeRange(widget.tabs.length, _tabKeys.length);
@@ -1792,7 +1879,12 @@ class _TabBarState extends State<TabBar> {
 
   int get maxTabIndex => _indicatorPainter!.maxTabIndex;
 
-  double _tabScrollOffset(int index, double viewportWidth, double minExtent, double maxExtent) {
+  double _tabScrollOffset(
+    int index,
+    double viewportWidth,
+    double minExtent,
+    double maxExtent,
+  ) {
     if (!widget.isScrollable) {
       return 0.0;
     }
@@ -1806,7 +1898,11 @@ class _TabBarState extends State<TabBar> {
         paddingStart = widget.padding?.resolve(TextDirection.ltr).left ?? 0;
     }
 
-    return clampDouble(tabCenter + paddingStart - viewportWidth / 2.0, minExtent, maxExtent);
+    return clampDouble(
+      tabCenter + paddingStart - viewportWidth / 2.0,
+      minExtent,
+      maxExtent,
+    );
   }
 
   double _tabCenteredScrollOffset(int index) {
@@ -1820,14 +1916,27 @@ class _TabBarState extends State<TabBar> {
     );
   }
 
-  double _initialScrollOffset(double viewportWidth, double minExtent, double maxExtent) {
-    return _tabScrollOffset(_currentIndex!, viewportWidth, minExtent, maxExtent);
+  double _initialScrollOffset(
+    double viewportWidth,
+    double minExtent,
+    double maxExtent,
+  ) {
+    return _tabScrollOffset(
+      _currentIndex!,
+      viewportWidth,
+      minExtent,
+      maxExtent,
+    );
   }
 
   void _scrollToCurrentIndex() {
     final double offset = _tabCenteredScrollOffset(_currentIndex!);
 
-    _effectiveScrollController.animateTo(offset, duration: kTabScrollDuration, curve: Curves.ease);
+    _effectiveScrollController.animateTo(
+      offset,
+      duration: kTabScrollDuration,
+      curve: Curves.ease,
+    );
   }
 
   void _scrollToControllerValue() {
@@ -1881,7 +1990,11 @@ class _TabBarState extends State<TabBar> {
   }
 
   // Called each time layout completes.
-  void _saveTabOffsets(List<double> tabOffsets, TextDirection textDirection, double width) {
+  void _saveTabOffsets(
+    List<double> tabOffsets,
+    TextDirection textDirection,
+    double width,
+  ) {
     _tabStripWidth = width;
     _indicatorPainter?.saveTabOffsets(tabOffsets, textDirection);
   }
@@ -1937,11 +2050,16 @@ class _TabBarState extends State<TabBar> {
   bool _debugTabAlignmentIsValid(TabAlignment tabAlignment) {
     assert(() {
       if (widget.isScrollable && tabAlignment == TabAlignment.fill) {
-        throw FlutterError('$tabAlignment is only valid for non-scrollable tab bars.');
+        throw FlutterError(
+          '$tabAlignment is only valid for non-scrollable tab bars.',
+        );
       }
       if (!widget.isScrollable &&
-          (tabAlignment == TabAlignment.start || tabAlignment == TabAlignment.startOffset)) {
-        throw FlutterError('$tabAlignment is only valid for scrollable tab bars.');
+          (tabAlignment == TabAlignment.start ||
+              tabAlignment == TabAlignment.startOffset)) {
+        throw FlutterError(
+          '$tabAlignment is only valid for scrollable tab bars.',
+        );
       }
       return true;
     }());
@@ -1955,27 +2073,37 @@ class _TabBarState extends State<TabBar> {
     final ThemeData theme = Theme.of(context);
     final TabBarThemeData tabBarTheme = TabBarTheme.of(context);
     final TabAlignment effectiveTabAlignment =
-        widget.tabAlignment ?? tabBarTheme.tabAlignment ?? _defaults.tabAlignment!;
+        widget.tabAlignment ??
+        tabBarTheme.tabAlignment ??
+        _defaults.tabAlignment!;
     assert(_debugTabAlignmentIsValid(effectiveTabAlignment));
 
-    final MaterialLocalizations localizations = MaterialLocalizations.of(context);
+    final MaterialLocalizations localizations = MaterialLocalizations.of(
+      context,
+    );
     if (_controller!.length == 0) {
       return LimitedBox(
         maxWidth: 0.0,
-        child: SizedBox(width: double.infinity, height: _kTabHeight + widget.indicatorWeight),
+        child: SizedBox(
+          width: double.infinity,
+          height: _kTabHeight + widget.indicatorWeight,
+        ),
       );
     }
 
     final wrappedTabs = List<Widget>.generate(widget.tabs.length, (int index) {
       EdgeInsetsGeometry padding =
           widget.labelPadding ?? tabBarTheme.labelPadding ?? kTabLabelPadding;
-      const double verticalAdjustment = (_kTextAndIconTabHeight - _kTabHeight) / 2.0;
+      const double verticalAdjustment =
+          (_kTextAndIconTabHeight - _kTabHeight) / 2.0;
 
       final Widget tab = widget.tabs[index];
       if (tab is PreferredSizeWidget &&
           tab.preferredSize.height == _kTabHeight &&
           widget.tabHasTextAndIcon) {
-        padding = padding.add(const EdgeInsets.symmetric(vertical: verticalAdjustment));
+        padding = padding.add(
+          const EdgeInsets.symmetric(vertical: verticalAdjustment),
+        );
       }
       _labelPaddings[index] = padding;
 
@@ -2013,7 +2141,10 @@ class _TabBarState extends State<TabBar> {
       } else {
         // The user is dragging the TabBarView's PageView left or right.
         final int tabIndex = _currentIndex!;
-        final Animation<double> centerAnimation = _DragAnimation(_controller!, tabIndex);
+        final Animation<double> centerAnimation = _DragAnimation(
+          _controller!,
+          tabIndex,
+        );
         wrappedTabs[tabIndex] = _buildStyledTab(
           wrappedTabs[tabIndex],
           true,
@@ -2052,19 +2183,24 @@ class _TabBarState extends State<TabBar> {
     // the same share of the tab bar's overall width.
     final int tabCount = widget.tabs.length;
     for (var index = 0; index < tabCount; index += 1) {
-      final selectedState = <WidgetState>{if (index == _currentIndex) WidgetState.selected};
+      final selectedState = <WidgetState>{
+        if (index == _currentIndex) WidgetState.selected,
+      };
 
       final MouseCursor effectiveMouseCursor =
-          WidgetStateProperty.resolveAs<MouseCursor?>(widget.mouseCursor, selectedState) ??
+          WidgetStateProperty.resolveAs<MouseCursor?>(
+            widget.mouseCursor,
+            selectedState,
+          ) ??
           tabBarTheme.mouseCursor?.resolve(selectedState) ??
           WidgetStateMouseCursor.clickable.resolve(selectedState);
 
-      final WidgetStateProperty<Color?> defaultOverlay = WidgetStateProperty.resolveWith<Color?>((
-        Set<WidgetState> states,
-      ) {
-        final Set<WidgetState> effectiveStates = selectedState.toSet()..addAll(states);
-        return _defaults.overlayColor?.resolve(effectiveStates);
-      });
+      final WidgetStateProperty<Color?> defaultOverlay =
+          WidgetStateProperty.resolveWith<Color?>((Set<WidgetState> states) {
+            final Set<WidgetState> effectiveStates = selectedState.toSet()
+              ..addAll(states);
+            return _defaults.overlayColor?.resolve(effectiveStates);
+          });
       wrappedTabs[index] = InkWell(
         mouseCursor: effectiveMouseCursor,
         onTap: () {
@@ -2077,8 +2213,12 @@ class _TabBarState extends State<TabBar> {
           widget.onFocusChange?.call(value, index);
         },
         enableFeedback: widget.enableFeedback ?? true,
-        overlayColor: widget.overlayColor ?? tabBarTheme.overlayColor ?? defaultOverlay,
-        splashFactory: widget.splashFactory ?? tabBarTheme.splashFactory ?? _defaults.splashFactory,
+        overlayColor:
+            widget.overlayColor ?? tabBarTheme.overlayColor ?? defaultOverlay,
+        splashFactory:
+            widget.splashFactory ??
+            tabBarTheme.splashFactory ??
+            _defaults.splashFactory,
         borderRadius:
             widget.splashBorderRadius ??
             tabBarTheme.splashBorderRadius ??
@@ -2095,7 +2235,10 @@ class _TabBarState extends State<TabBar> {
                   selected: index == _currentIndex,
                   label: kIsWeb
                       ? null
-                      : localizations.tabLabel(tabIndex: index + 1, tabCount: tabCount),
+                      : localizations.tabLabel(
+                          tabIndex: index + 1,
+                          tabCount: tabCount,
+                        ),
                 ),
               ],
             ),
@@ -2135,7 +2278,8 @@ class _TabBarState extends State<TabBar> {
     );
 
     if (widget.isScrollable) {
-      final EdgeInsetsGeometry? effectivePadding = effectiveTabAlignment == TabAlignment.startOffset
+      final EdgeInsetsGeometry? effectivePadding =
+          effectiveTabAlignment == TabAlignment.startOffset
           ? const EdgeInsetsDirectional.only(
               start: _kStartOffset,
             ).add(widget.padding ?? EdgeInsets.zero)
@@ -2154,17 +2298,22 @@ class _TabBarState extends State<TabBar> {
         ),
       );
       if (theme.useMaterial3) {
-        final AlignmentGeometry effectiveAlignment = switch (effectiveTabAlignment) {
-          TabAlignment.center => Alignment.center,
-          TabAlignment.start ||
-          TabAlignment.startOffset ||
-          TabAlignment.fill => AlignmentDirectional.centerStart,
-        };
+        final AlignmentGeometry effectiveAlignment =
+            switch (effectiveTabAlignment) {
+              TabAlignment.center => Alignment.center,
+              TabAlignment.start ||
+              TabAlignment.startOffset ||
+              TabAlignment.fill => AlignmentDirectional.centerStart,
+            };
 
         final Color dividerColor =
-            widget.dividerColor ?? tabBarTheme.dividerColor ?? _defaults.dividerColor!;
+            widget.dividerColor ??
+            tabBarTheme.dividerColor ??
+            _defaults.dividerColor!;
         final double dividerHeight =
-            widget.dividerHeight ?? tabBarTheme.dividerHeight ?? _defaults.dividerHeight!;
+            widget.dividerHeight ??
+            tabBarTheme.dividerHeight ??
+            _defaults.dividerHeight!;
 
         tabBar = Align(
           heightFactor: 1.0,
@@ -2175,7 +2324,10 @@ class _TabBarState extends State<TabBar> {
 
         if (dividerColor != Colors.transparent && dividerHeight > 0) {
           tabBar = CustomPaint(
-            painter: _DividerPainter(dividerColor: dividerColor, dividerHeight: dividerHeight),
+            painter: _DividerPainter(
+              dividerColor: dividerColor,
+              dividerHeight: dividerHeight,
+            ),
             child: tabBar,
           );
         }
@@ -2277,7 +2429,8 @@ class _TabBarViewState extends State<TabBarView> {
   bool get _controllerIsValid => _controller?.animation != null;
 
   void _updateTabController() {
-    final TabController? newController = widget.controller ?? DefaultTabController.maybeOf(context);
+    final TabController? newController =
+        widget.controller ?? DefaultTabController.maybeOf(context);
     assert(() {
       if (newController == null) {
         throw FlutterError(
@@ -2310,9 +2463,17 @@ class _TabBarViewState extends State<TabBarView> {
     _warpUnderwayCount -= 1;
   }
 
-  Future<void> _animateToPage(int page, {required Duration duration, required Curve curve}) async {
+  Future<void> _animateToPage(
+    int page, {
+    required Duration duration,
+    required Curve curve,
+  }) async {
     _warpUnderwayCount += 1;
-    await _pageController!.animateToPage(page, duration: duration, curve: curve);
+    await _pageController!.animateToPage(
+      page,
+      duration: duration,
+      curve: curve,
+    );
     _warpUnderwayCount -= 1;
   }
 
@@ -2394,7 +2555,8 @@ class _TabBarViewState extends State<TabBarView> {
       return;
     }
 
-    final adjacentDestination = (_currentIndex! - _controller!.previousIndex).abs() == 1;
+    final adjacentDestination =
+        (_currentIndex! - _controller!.previousIndex).abs() == 1;
     if (adjacentDestination) {
       _warpToAdjacentTab(_controller!.animationDuration);
     } else {
@@ -2406,7 +2568,11 @@ class _TabBarViewState extends State<TabBarView> {
     if (duration == Duration.zero) {
       _jumpToPage(_currentIndex!);
     } else {
-      await _animateToPage(_currentIndex!, duration: duration, curve: Curves.ease);
+      await _animateToPage(
+        _currentIndex!,
+        duration: duration,
+        curve: Curves.ease,
+      );
     }
     if (mounted) {
       setState(() {
@@ -2443,7 +2609,11 @@ class _TabBarViewState extends State<TabBarView> {
     if (duration == Duration.zero) {
       _jumpToPage(_currentIndex!);
     } else {
-      await _animateToPage(_currentIndex!, duration: duration, curve: Curves.ease);
+      await _animateToPage(
+        _currentIndex!,
+        duration: duration,
+        curve: Curves.ease,
+      );
     }
 
     if (mounted) {
@@ -2454,7 +2624,11 @@ class _TabBarViewState extends State<TabBarView> {
   }
 
   void _syncControllerOffset() {
-    _controller!.offset = clampDouble(_pageController!.page! - _controller!.index, -1.0, 1.0);
+    _controller!.offset = clampDouble(
+      _pageController!.page! - _controller!.index,
+      -1.0,
+      1.0,
+    );
   }
 
   // Called when the PageView scrolls
@@ -2473,7 +2647,8 @@ class _TabBarViewState extends State<TabBarView> {
 
     _scrollUnderwayCount += 1;
     final double page = _pageController!.page!;
-    if (notification is ScrollUpdateNotification && !_controller!.indexIsChanging) {
+    if (notification is ScrollUpdateNotification &&
+        !_controller!.indexIsChanging) {
       final bool pageChanged = (page - _controller!.index).abs() > 1.0;
       if (pageChanged) {
         _controller!.index = page.round();
@@ -2631,7 +2806,8 @@ class TabPageSelector extends StatefulWidget {
 class _TabPageSelectorState extends State<TabPageSelector> {
   TabController? _previousTabController;
   TabController get _tabController {
-    final TabController? tabController = widget.controller ?? DefaultTabController.maybeOf(context);
+    final TabController? tabController =
+        widget.controller ?? DefaultTabController.maybeOf(context);
     assert(() {
       if (tabController == null) {
         throw FlutterError(
@@ -2663,7 +2839,8 @@ class _TabPageSelectorState extends State<TabPageSelector> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_animation == null || _previousTabController?.animation != _tabController.animation) {
+    if (_animation == null ||
+        _previousTabController?.animation != _tabController.animation) {
       _setAnimation();
     }
     if (_previousTabController != _tabController) {
@@ -2673,7 +2850,10 @@ class _TabPageSelectorState extends State<TabPageSelector> {
 
   void _setAnimation() {
     _animation?.dispose();
-    _animation = CurvedAnimation(parent: _tabController.animation!, curve: Curves.fastOutSlowIn);
+    _animation = CurvedAnimation(
+      parent: _tabController.animation!,
+      curve: Curves.fastOutSlowIn,
+    );
   }
 
   @override
@@ -2724,10 +2904,19 @@ class _TabPageSelectorState extends State<TabPageSelector> {
   @override
   Widget build(BuildContext context) {
     final Color fixColor = widget.color ?? Colors.transparent;
-    final Color fixSelectedColor = widget.selectedColor ?? Theme.of(context).colorScheme.secondary;
-    final selectedColorTween = ColorTween(begin: fixColor, end: fixSelectedColor);
-    final previousColorTween = ColorTween(begin: fixSelectedColor, end: fixColor);
-    final MaterialLocalizations localizations = MaterialLocalizations.of(context);
+    final Color fixSelectedColor =
+        widget.selectedColor ?? Theme.of(context).colorScheme.secondary;
+    final selectedColorTween = ColorTween(
+      begin: fixColor,
+      end: fixSelectedColor,
+    );
+    final previousColorTween = ColorTween(
+      begin: fixSelectedColor,
+      end: fixColor,
+    );
+    final MaterialLocalizations localizations = MaterialLocalizations.of(
+      context,
+    );
     return AnimatedBuilder(
       animation: _animation!,
       builder: (BuildContext context, Widget? child) {
@@ -2738,7 +2927,9 @@ class _TabPageSelectorState extends State<TabPageSelector> {
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            children: List<Widget>.generate(_tabController.length, (int tabIndex) {
+            children: List<Widget>.generate(_tabController.length, (
+              int tabIndex,
+            ) {
               return _buildTabIndicator(
                 tabIndex,
                 _tabController,
@@ -2755,7 +2946,8 @@ class _TabPageSelectorState extends State<TabPageSelector> {
 
 // Hand coded defaults based on Material Design 2.
 class _TabsDefaultsM2 extends TabBarThemeData {
-  _TabsDefaultsM2(this.context, this.isScrollable) : super(indicatorSize: TabBarIndicatorSize.tab);
+  _TabsDefaultsM2(this.context, this.isScrollable)
+    : super(indicatorSize: TabBarIndicatorSize.tab);
 
   final BuildContext context;
   late final ColorScheme _colors = Theme.of(context).colorScheme;
@@ -2764,7 +2956,8 @@ class _TabsDefaultsM2 extends TabBarThemeData {
   final bool isScrollable;
 
   @override
-  Color? get indicatorColor => _colors.secondary == primaryColor ? Colors.white : _colors.secondary;
+  Color? get indicatorColor =>
+      _colors.secondary == primaryColor ? Colors.white : _colors.secondary;
 
   @override
   Color? get labelColor => Theme.of(context).primaryTextTheme.bodyLarge!.color!;
@@ -2773,13 +2966,16 @@ class _TabsDefaultsM2 extends TabBarThemeData {
   TextStyle? get labelStyle => Theme.of(context).primaryTextTheme.bodyLarge;
 
   @override
-  TextStyle? get unselectedLabelStyle => Theme.of(context).primaryTextTheme.bodyLarge;
+  TextStyle? get unselectedLabelStyle =>
+      Theme.of(context).primaryTextTheme.bodyLarge;
 
   @override
-  InteractiveInkFeatureFactory? get splashFactory => Theme.of(context).splashFactory;
+  InteractiveInkFeatureFactory? get splashFactory =>
+      Theme.of(context).splashFactory;
 
   @override
-  TabAlignment? get tabAlignment => isScrollable ? TabAlignment.start : TabAlignment.fill;
+  TabAlignment? get tabAlignment =>
+      isScrollable ? TabAlignment.start : TabAlignment.fill;
 
   static const EdgeInsetsGeometry iconMargin = EdgeInsets.only(bottom: 10);
 }
