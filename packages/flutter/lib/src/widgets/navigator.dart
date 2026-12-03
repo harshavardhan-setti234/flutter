@@ -4065,7 +4065,7 @@ class NavigatorState extends State<Navigator> with TickerProviderStateMixin, Res
       for (final Page<dynamic> page in widget.pages) {
         final LocalKey? key = page.key;
         if (key != null) {
-          assert(!keyReservation.contains(key));
+          assert(!keyReservation.contains(key)); 
           keyReservation.add(key);
         }
       }
